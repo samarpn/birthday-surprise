@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise</title>
+<style>
+body, html {
+  margin:0; padding:0; overflow:hidden;
+  font-family:'Comic Sans MS', cursive;
+  background: linear-gradient(to top, #fceabb, #f8b500);
+  color:#fff;
+}
+.screen { width:100vw; height:100vh; display:none; justify-content:center; align-items:center; flex-direction:column; text-align:center; padding:20px; }
+.active{display:flex;}
+input{ font-size:20px; padding:10px 15px; margin:10px; }
+#waitText{font-size:40px; font-weight:bold; position:absolute; top:30%; animation:fadeOut 3s forwards;}
+@keyframes fadeOut {0%{opacity:1} 100%{opacity:0; top:0;}}
+.train-container{position:absolute; bottom:50px; left:-600px; display:flex; align-items:flex-end; transition:left 20s linear;}
+.train-car{width:250px; height:150px; background:#ff6b6b; border:5px solid #fff; display:flex; justify-content:center; align-items:center; font-size:24px; font-weight:bold; border-radius:10px; margin-left:-40px; box-shadow:5px 5px 15px rgba(0,0,0,0.3);}
+.train-car:first-child{margin-left:0;}
+.final-message{position:absolute; top:50px; left:50px; right:50px; bottom:50px; text-align:left; opacity:0; transition:opacity 3s; font-size:20px; line-height:1.5; overflow-y:auto; padding:20px; background:rgba(0,0,0,0.4); border-radius:10px;}
+.final-message.active{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- Page 1: Welcome -->
+<div id="screen1" class="screen active">
+<h1>🎉 Welcome to a Special Birthday Surprise! 🎉</h1>
+<p>Click to start!</p>
+<button onclick="nextScreen(2)">Start</button>
+</div>
+
+<!-- Page 2: Name -->
+<div id="screen2" class="screen">
+<h2>Enter your name</h2>
+<input type="text" id="nameInput" placeholder="Your name...">
+<p>Press Enter after typing your name</p>
+</div>
+
+<!-- Page 3: Questions -->
+<div id="screen3" class="screen">
+<h2 id="questionTitle">Question 1: Who is your favorite person to spend time with?</h2>
+<input type="text" id="answerInput" placeholder="Type answer...">
+</div>
+
+<!-- Page 4: Train -->
+<div id="screen4" class="screen">
+<div id="waitText">Wait, the train is coming for you! 🚂</div>
+<div class="train-container" id="trainContainer"></div>
+</div>
+
+<!-- Page 5: Final Long Message -->
+<div id="screen5" class="screen">
+<div class="final-message" id="finalMessage"></div>
+</div>
+
+<audio id="song" src="birthday.mp3" loop></audio>
+
+<script>
+let currentScreen=1;
+let name="Friend";
+let answers={};
+let questions=[
+  "Who is your favorite person to spend time with?",
+  "What is your favorite color?",
+  "What is your favorite hobby?",
+  "What is your favorite food?",
+  "What makes you happiest?",
+  "What is your favorite memory with me?",
+  "If you could go anywhere in the world, where would it be?",
+  "What’s one thing that always makes you smile?",
+  "If you are allowed to spend a whole day with anyone, who would be it?"
+];
+let currentQuestion=0;
+
+// show screen
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen'+n).classList.add('active');
+  currentScreen=n;
+}
+
+// move to next screen
+function nextScreen(n){
+  showScreen(n);
+  if(n===2) document.getElementById('nameInput').focus();
+  if(n===3) showQuestion();
+  if(n===4) startTrainAnimation();
+  if(n===5) showFinalMessage();
+  if(n>1) document.getElementById('song').play();
+}
+
+// name input
+document.getElementById('nameInput').addEventListener('keydown', function(e){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    let val = this.value.trim();
+    if(val) name=val;
+    nextScreen(3);
+  }
+});
+
+// show question
+function showQuestion(){
+  document.getElementById('questionTitle').innerText=`Question ${currentQuestion+1}: ${questions[currentQuestion]}`;
+  let input=document.getElementById('answerInput');
+  input.value='';
+  input.focus();
+}
+
+// handle question answers
+document.getElementById('answerInput').addEventListener('keydown', function(e){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    let val = this.value.trim();
+    if(val) answers[`q${currentQuestion+1}`] = val;
+    console.log(`Answer ${currentQuestion+1}:`, val);
+    currentQuestion++;
+    if(currentQuestion < questions.length){
+      showQuestion();
+    } else {
+      nextScreen(4); // move to train page
+    }
+  }
+});
+
+// train animation
+function startTrainAnimation(){
+  const trainContainer=document.getElementById('trainContainer');
+  trainContainer.innerHTML='';
+
+  const messages=[
+    `Happy Birthday ${name}! 🎉`,
+    "Wait for another surprise..."
+  ];
+
+  messages.forEach(msg=>{
+    const car=document.createElement('div');
+    car.className='train-car';
+    car.innerText=msg;
+    trainContainer.appendChild(car);
+  });
+
+  // animate train after waitText fades
+  setTimeout(()=>{
+    trainContainer.style.left='100px';
+  },3000);
+
+  trainContainer.style.left='-600px';
+  trainContainer.style.transition='left 20s linear';
+
+  // after train finishes, show final message
+  setTimeout(()=> nextScreen(5),22000); 
+}
+
+// final message
+function showFinalMessage(){
+  const finalMsg=document.getElementById('finalMessage');
+  finalMsg.innerHTML=`
+<p>My dearest ${name}, from the moment I first met you, my life changed completely. You are my joy, my laughter, my little world. Even though we are apart, I want you to feel my love through this message. I know I can't send you gifts now, I can't do anything for you, but the only thing I can do is send you this. I hope this page makes your birthday better and hope you will never forget this. I dream of the day we finally meet, and until then, every memory, every smile, every caring moment we share means everything to me. I hope your birthday is filled with happiness, surprises, and love. Enjoy every second, my princess. Happy Birthday! 💖</p>`;
+  finalMsg.classList.add('active');
+}
+</script>
+</body>
+</html>
